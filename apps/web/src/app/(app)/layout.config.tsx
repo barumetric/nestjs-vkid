@@ -4,5 +4,5 @@ export const baseOptions: BaseLayoutProps = {
   nav: {
     title: "nestjs-vkid",
   },
-  githubUrl: "https://github.com",
+  githubUrl: "https://github.com/barumetric/nestjs-vkid",
 };

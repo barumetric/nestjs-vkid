@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "NestJS Yookassa by TeaCoder",
+  title: "NestJS VKID by zilikgood",
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {
