@@ -1,0 +1,124 @@
+---
+title: PKCE генератор
+description: Утилиты для генерации PKCE параметров
+---
+
+Пакет `nestjs-vkid` предоставляет утилиты для генерации PKCE параметров, которые можно использовать как на фронтенде, так и на бэкенде (для тестирования).
+
+## Доступные функции
+
+### generateCodeVerifier
+
+Генерирует случайный `code_verifier`.
+
+```typescript
+import { generateCodeVerifier } from 'nestjs-vkid';
+
+// Генерация с случайной длиной (43-128 символов)
+const codeVerifier = generateCodeVerifier();
+
+// Генерация с указанной длиной
+const codeVerifier = generateCodeVerifier(64);
+```
+
+### generateCodeChallenge
+
+Генерирует `code_challenge` из `code_verifier` используя SHA256 + base64url.
+
+```typescript
+import { generateCodeChallenge } from 'nestjs-vkid';
+
+const codeVerifier = generateCodeVerifier();
+const codeChallenge = generateCodeChallenge(codeVerifier);
+```
+
+### generatePkceParams
+
+Генерирует полный набор PKCE параметров.
+
+```typescript
+import { generatePkceParams } from 'nestjs-vkid';
+
+const { codeVerifier, codeChallenge, codeChallengeMethod } = generatePkceParams();
+
+// codeChallengeMethod всегда 'S256'
+```
+
+### generateState
+
+Генерирует `state` параметр для защиты от CSRF атак.
+
+```typescript
+import { generateState } from 'nestjs-vkid';
+
+// Генерация с длиной по умолчанию (32 символа)
+const state = generateState();
+
+// Генерация с указанной длиной
+const state = generateState(64);
+```
+
+## Полный пример
+
+```typescript
+import {
+  generatePkceParams,
+  generateState,
+} from 'nestjs-vkid';
+
+// Генерация PKCE параметров
+const { codeVerifier, codeChallenge } = generatePkceParams();
+const state = generateState();
+
+// Сохранение для последующего использования
+sessionStorage.setItem('code_verifier', codeVerifier);
+sessionStorage.setItem('state', state);
+
+// Формирование URL авторизации
+const authUrl = `https://id.vk.ru/authorize?response_type=code&client_id=${clientId}&scope=email%20phone&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
+
+// Перенаправление пользователя
+window.location.href = authUrl;
+```
+
+## Валидация
+
+Пакет также предоставляет функции валидации:
+
+```typescript
+import {
+  validateCodeVerifier,
+  validateState,
+  validateRedirectUri,
+} from 'nestjs-vkid';
+
+// Валидация code_verifier
+const isValid = validateCodeVerifier(codeVerifier);
+
+// Валидация state
+const isValidState = validateState(state);
+
+// Валидация redirect_uri
+const allowedUris = ['https://your-site.com/callback'];
+const isValidUri = validateRedirectUri(uri, allowedUris);
+```
+
+## Использование на бэкенде
+
+Хотя PKCE параметры должны генерироваться на фронтенде, вы можете использовать эти утилиты на бэкенде для тестирования:
+
+```typescript
+import { generatePkceParams } from 'nestjs-vkid';
+
+// Для тестирования
+const { codeVerifier, codeChallenge } = generatePkceParams();
+console.log('Code Verifier:', codeVerifier);
+console.log('Code Challenge:', codeChallenge);
+```
+
+## Важные замечания
+
+- ⚠️ В production всегда генерируйте PKCE параметры на фронтенде
+- `code_verifier` должен храниться на клиенте до обмена кода на токены
+- `code_challenge` используется только в запросе авторизации
+- `code_verifier` используется только при обмене кода на токены

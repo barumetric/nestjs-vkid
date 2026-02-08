@@ -1,0 +1,20 @@
+{
+  "title": "nestjs-vkid Documentation",
+  "pages": [
+    "---Начало---",
+    "getting-started/introduction",
+    "getting-started/installation",
+    "---Авторизация---",
+    "authorization/pkce",
+    "authorization/exchange-code",
+    "authorization/refresh-token",
+    "---Данные пользователя---",
+    "user-info/get-user-info",
+    "user-info/get-public-info",
+    "---Сессия---",
+    "session/logout",
+    "session/revoke",
+    "---Утилиты---",
+    "utils/pkce-generator"
+  ]
+}

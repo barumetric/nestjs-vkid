@@ -1,0 +1,31 @@
+# Source files
+src/
+tsconfig.json
+tsconfig.build.json
+
+# Development files
+test/
+*.spec.ts
+*.test.ts
+
+# Documentation (keep README.md and LICENSE)
+docs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Build artifacts
+*.log
+*.tgz

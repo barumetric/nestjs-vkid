@@ -1,0 +1,94 @@
+---
+title: Обмен кода на токены
+description: Как обменять код авторизации на токены доступа
+---
+
+Метод `exchangeCodeForTokens` позволяет обменять код авторизации, полученный после редиректа от VK ID, на набор токенов: Access token, Refresh token и ID token.
+
+## Использование
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { VkIdService } from 'nestjs-vkid';
+
+@Injectable()
+export class AuthService {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  async exchangeCode(
+    code: string,
+    codeVerifier: string,
+    deviceId: string,
+    state: string,
+  ) {
+    const tokens = await this.vkIdService.exchangeCodeForTokens(
+      code,
+      codeVerifier,
+      deviceId,
+      state,
+    );
+
+    return tokens;
+  }
+}
+```
+
+## Параметры
+
+- `code` - Код авторизации, полученный после редиректа от VK ID
+- `codeVerifier` - code_verifier, сгенерированный на фронтенде (PKCE)
+- `deviceId` - Идентификатор устройства, полученный вместе с кодом
+- `state` - Строка состояния, должна совпадать с отправленной
+
+## Возвращаемое значение
+
+```typescript
+{
+  access_token: string;
+  refresh_token: string;
+  id_token: string;
+  token_type: string;
+  expires_in: number;
+  user_id: number;
+  state: string;
+  scope: string;
+}
+```
+
+## Пример использования в контроллере
+
+```typescript
+import { Controller, Post, Body } from '@nestjs/common';
+import { VkIdService, ExchangeCodeDto } from 'nestjs-vkid';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  @Post('vk-id/exchange-code')
+  async exchangeCode(@Body() dto: ExchangeCodeDto) {
+    const tokens = await this.vkIdService.exchangeCodeForTokens(
+      dto.code,
+      dto.codeVerifier,
+      dto.deviceId,
+      dto.state,
+    );
+
+    // Сохранение токенов в базе данных
+    // await this.tokenService.saveTokens(tokens.user_id, tokens);
+
+    return {
+      success: true,
+      userId: tokens.user_id,
+      expiresIn: tokens.expires_in,
+    };
+  }
+}
+```
+
+## Важные замечания
+
+- Код авторизации действителен в течение 10 минут
+- `code_verifier` должен быть тем же, что использовался при генерации `code_challenge`
+- `state` должен совпадать с отправленным для предотвращения CSRF атак
+- Сохраните токены на бэкенде, не передавайте их на фронтенд

@@ -1,0 +1,76 @@
+---
+title: Получение публичных данных
+description: Как получить маскированные (публичные) данные пользователя
+---
+
+Метод `getPublicUserInfo` позволяет получить маскированные (публичные) данные пользователя по ID token. В ответе придут первая буква фамилии, имя, маскированные номер телефона и почта, фото профиля.
+
+## Использование
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { VkIdService } from 'nestjs-vkid';
+
+@Injectable()
+export class UserService {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  async getPublicUserInfo(idToken: string) {
+    const publicInfo = await this.vkIdService.getPublicUserInfo(idToken);
+    return publicInfo;
+  }
+}
+```
+
+## Параметры
+
+- `idToken` - ID token (JWT) пользователя, полученный при обмене кода на токены
+
+## Возвращаемое значение
+
+```typescript
+{
+  user_id: string;
+  first_name: string;
+  last_name: string; // только первая буква
+  phone?: string; // маскированный, например: "+42872 *** ** 29"
+  email?: string; // маскированный
+  avatar: string;
+}
+```
+
+## Пример использования
+
+```typescript
+import { Controller, Get, Body } from '@nestjs/common';
+import { VkIdService, GetPublicUserInfoDto } from 'nestjs-vkid';
+
+@Controller('user')
+export class UserController {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  @Get('public-info')
+  async getPublicUserInfo(@Body() dto: GetPublicUserInfoDto) {
+    const publicInfo = await this.vkIdService.getPublicUserInfo(dto.idToken);
+    return publicInfo;
+  }
+}
+```
+
+## Отличия от getUserInfo
+
+- **getUserInfo**: Возвращает полные данные (немаскированные)
+- **getPublicUserInfo**: Возвращает маскированные данные для публичного отображения
+
+## Использование
+
+Публичные данные полезны для:
+- Отображения информации о пользователе без раскрытия персональных данных
+- Публичных профилей
+- Списков пользователей
+
+## Важные замечания
+
+- ID token получается при обмене кода на токены
+- Данные всегда маскированные, независимо от прав доступа
+- Фамилия показывается только первой буквой

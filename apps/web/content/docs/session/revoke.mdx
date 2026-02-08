@@ -1,0 +1,83 @@
+---
+title: Отзыв разрешений
+description: Как отозвать разрешения доступа у приложения
+---
+
+Метод `revokePermissions` позволяет отозвать у приложения разрешения доступа, выданные пользователем.
+
+## Использование
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { VkIdService } from 'nestjs-vkid';
+
+@Injectable()
+export class AuthService {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  async revokePermissions(accessToken: string) {
+    const success = await this.vkIdService.revokePermissions(accessToken);
+    return success;
+  }
+}
+```
+
+## Параметры
+
+- `accessToken` - Access token пользователя
+
+## Возвращаемое значение
+
+- `true` - если разрешения отозваны успешно
+- Выбрасывает исключение при ошибке
+
+## Пример использования
+
+```typescript
+import { Controller, Post, Body } from '@nestjs/common';
+import { VkIdService, RevokeDto } from 'nestjs-vkid';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  @Post('vk-id/revoke')
+  async revoke(@Body() dto: RevokeDto) {
+    const success = await this.vkIdService.revokePermissions(dto.accessToken);
+
+    if (success) {
+      // Удаление токенов из базы данных
+      // await this.tokenService.deleteTokens(dto.accessToken);
+    }
+
+    return { success };
+  }
+}
+```
+
+## Отличие от logout
+
+- **logout**: Завершает сессию пользователя в VK ID
+- **revokePermissions**: Отзывает разрешения доступа, выданные приложению
+
+## Важные замечания
+
+После отзыва разрешений:
+- Приложение теряет доступ к данным пользователя
+- Токены становятся недействительными
+- Пользователю нужно будет снова предоставить разрешения при следующей авторизации
+
+## Обработка ошибок
+
+```typescript
+import { VkIdException } from 'nestjs-vkid';
+
+try {
+  await this.vkIdService.revokePermissions(accessToken);
+} catch (error) {
+  if (error instanceof VkIdException) {
+    console.error('VK ID Error:', error.errorCode);
+    // Обработка ошибки
+  }
+}
+```

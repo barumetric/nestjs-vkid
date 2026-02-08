@@ -1,0 +1,101 @@
+---
+title: Установка
+description: Инструкции по установке и настройке nestjs-vkid
+---
+
+## Установка пакета
+
+Установите пакет `nestjs-vkid` через npm или yarn:
+
+<Steps>
+
+### Установка через npm
+
+```bash
+npm install nestjs-vkid
+```
+
+### Установка через yarn
+
+```bash
+yarn add nestjs-vkid
+```
+
+### Установка через pnpm
+
+```bash
+pnpm add nestjs-vkid
+```
+
+</Steps>
+
+## Требования
+
+Перед использованием убедитесь, что у вас установлены:
+
+- NestJS 9.x или выше
+- Node.js 16.x или выше
+- TypeScript 4.5 или выше
+
+## Настройка модуля
+
+После установки пакета вам нужно импортировать `VkIdModule` в ваш корневой модуль приложения.
+
+### Синхронная конфигурация
+
+```typescript
+import { Module } from '@nestjs/common';
+import { VkIdModule } from 'nestjs-vkid';
+
+@Module({
+  imports: [
+    VkIdModule.forRoot({
+      clientId: process.env.VK_ID_CLIENT_ID,
+      redirectUri: process.env.VK_ID_REDIRECT_URI,
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+### Асинхронная конфигурация
+
+```typescript
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { VkIdModule } from 'nestjs-vkid';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot(),
+    VkIdModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        clientId: configService.getOrThrow('VK_ID_CLIENT_ID'),
+        redirectUri: configService.getOrThrow('VK_ID_REDIRECT_URI'),
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+## Переменные окружения
+
+Создайте файл `.env` в корне вашего проекта:
+
+```bash
+VK_ID_CLIENT_ID=your_client_id
+VK_ID_REDIRECT_URI=https://your-site.com/callback
+```
+
+## Получение client_id
+
+Для получения `client_id` вам нужно:
+
+1. Зарегистрировать приложение в [кабинете VK ID](https://id.vk.com/about/business/ru/)
+2. Настроить доверенные redirect URLs
+3. Скопировать `client_id` из настроек приложения
+
+После настройки модуля вы можете использовать `VkIdService` в ваших контроллерах и сервисах.

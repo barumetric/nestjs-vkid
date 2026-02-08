@@ -1,0 +1,49 @@
+{
+  "name": "nestjs-vkid",
+  "version": "0.1.1",
+  "description": "NestJS module for VK ID OAuth 2.0 integration with PKCE support",
+  "author": "",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "nestjs",
+    "vk",
+    "vk-id",
+    "oauth2",
+    "oauth",
+    "pkce",
+    "authentication",
+    "authorization"
+  ],
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/axios": "^4.0.1",
+    "axios": "^1.13.2",
+    "class-validator": "^0.14.3",
+    "class-transformer": "^0.5.1",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.0.1",
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^9.0.0 || ^10.0.0 || ^11.0.0",
+    "typescript": "^4.1.2 || ^5.0.0"
+  }
+}

@@ -1,0 +1,83 @@
+---
+title: PKCE (Proof Key for Code Exchange)
+description: Механизм защиты передаваемых данных при авторизации
+---
+
+PKCE (Proof Key for Code Exchange) — это механизм защиты передаваемых данных при авторизации через OAuth 2.0. Он используется для предотвращения атак перехвата кода авторизации и обязателен при использовании VK ID API.
+
+## Как работает PKCE
+
+1. **Генерация на фронтенде**: Генерируется `code_verifier` и `code_challenge`
+2. **Запрос авторизации**: Отправляется `code_challenge` (НЕ `code_verifier`!)
+3. **Получение кода**: VK ID возвращает код авторизации
+4. **Обмен кода**: Отправляется `code_verifier` вместе с кодом для обмена на токены
+5. **Проверка**: Сервер проверяет соответствие `code_verifier` и `code_challenge`
+
+## Генерация PKCE параметров
+
+### На фронтенде (JavaScript/TypeScript)
+
+```typescript
+import { generatePkceParams, generateState } from 'nestjs-vkid';
+
+// Генерация PKCE параметров
+const { codeVerifier, codeChallenge } = generatePkceParams();
+const state = generateState();
+
+// Сохранение для последующего использования
+sessionStorage.setItem('code_verifier', codeVerifier);
+sessionStorage.setItem('state', state);
+
+// Использование code_challenge в запросе авторизации
+const authUrl = `https://id.vk.ru/authorize?response_type=code&client_id=${clientId}&scope=email%20phone&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&code_challenge=${codeChallenge}&code_challenge_method=S256`;
+
+window.location.href = authUrl;
+```
+
+### На бэкенде (для тестирования)
+
+```typescript
+import { generatePkceParams, generateState } from 'nestjs-vkid';
+
+// Генерация для тестирования
+const { codeVerifier, codeChallenge } = generatePkceParams();
+const state = generateState();
+
+console.log('Code Verifier:', codeVerifier);
+console.log('Code Challenge:', codeChallenge);
+console.log('State:', state);
+```
+
+## Требования к параметрам
+
+### code_verifier
+
+- **Длина**: от 43 до 128 символов
+- **Символы**: `a-z`, `A-Z`, `0-9`, `_`, `-`
+- **Генерация**: Новая на каждый запрос авторизации
+
+### code_challenge
+
+- **Метод**: SHA256 + base64url encoding (RFC-7636)
+- **Метод преобразования**: Всегда `S256`
+
+### state
+
+- **Длина**: минимум 32 символа
+- **Символы**: `a-z`, `A-Z`, `0-9`, `_`, `-`
+- **Назначение**: Защита от CSRF атак
+
+## Важные правила
+
+⚠️ **Запрещено использовать `code_verifier` и `code_challenge` в одном запросе!**
+
+- `code_challenge` используется только в запросе авторизации
+- `code_verifier` используется только при обмене кода на токены
+- `code_verifier` должен генерироваться на фронтенде и храниться там до обмена
+
+## Безопасность
+
+- PKCE защищает от атак перехвата кода авторизации
+- Особенно важно для публичных клиентов (SPA, мобильные приложения)
+- Обязателен при использовании VK ID API
+- Всегда проверяйте `state` для предотвращения CSRF атак

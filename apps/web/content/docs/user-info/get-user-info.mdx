@@ -1,0 +1,91 @@
+---
+title: Получение данных пользователя
+description: Как получить немаскированные данные пользователя
+---
+
+Метод `getUserInfo` позволяет получить полные (немаскированные) данные пользователя по Access token. Набор данных зависит от наличия прав доступа в токене.
+
+## Использование
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { VkIdService } from 'nestjs-vkid';
+
+@Injectable()
+export class UserService {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  async getUserInfo(accessToken: string) {
+    const userInfo = await this.vkIdService.getUserInfo(accessToken);
+    return userInfo;
+  }
+}
+```
+
+## Параметры
+
+- `accessToken` - Access token пользователя
+
+## Возвращаемое значение
+
+### С базовыми правами (vkid.personal_info)
+
+```typescript
+{
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  avatar: string;
+  sex: 0 | 1 | 2; // 0 - не указан, 1 - женский, 2 - мужской
+  verified: boolean;
+  birthday: string;
+}
+```
+
+### С дополнительными правами (email, phone)
+
+```typescript
+{
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  phone?: string;
+  email?: string;
+  avatar: string;
+  sex: 0 | 1 | 2;
+  verified: boolean;
+  birthday: string;
+}
+```
+
+## Пример использования
+
+```typescript
+import { Controller, Get, Body } from '@nestjs/common';
+import { VkIdService, GetUserInfoDto } from 'nestjs-vkid';
+
+@Controller('user')
+export class UserController {
+  constructor(private readonly vkIdService: VkIdService) {}
+
+  @Get('info')
+  async getUserInfo(@Body() dto: GetUserInfoDto) {
+    const userInfo = await this.vkIdService.getUserInfo(dto.accessToken);
+    return userInfo;
+  }
+}
+```
+
+## Права доступа
+
+Для получения определенных данных требуются соответствующие права:
+
+- `vkid.personal_info` - базовые данные (имя, фамилия, фото, пол, дата рождения)
+- `email` - email адрес
+- `phone` - номер телефона
+
+## Важные замечания
+
+- Access token должен быть валидным (не истекшим)
+- Если токен истек, используйте `refreshAccessToken` для получения нового
+- Данные возвращаются в зависимости от прав доступа в токене
